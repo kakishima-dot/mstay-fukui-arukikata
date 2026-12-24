@@ -23,6 +23,11 @@ const fun=p=>p.m!=null?Math.max(1,Math.ceil(p.m*1.3/75)):p.徒歩分;
 const aruki=p=>{const f=fun(p);return f?(f<=1?T.soba:T.aruki(f)):''};
 const pageOf=p=>!mise.has(p.id)?'miru':p.使い方.includes('朝')?'asa':p.使い方.includes('昼')?'hiru':p.使い方.includes('夜')?'yoru':p.使い方.some(t=>['2軒目','しめ','はしご'].includes(t))?'night':'kau';
 const no=p=>p.番?`<span class="no">${p.番}</span>`:'<span class="no"></span>';
+// 「ちがっていた」と知らせるフォーム。content/0-service.js の「知らせ」に送り先を書くと出ます（空なら出しません）。
+const FB=JA.サービス.知らせ||{},fbOn=!!FB.送り先||!!FB.デモ;let fbId='',fbSent=false;
+const chg=id=>fbOn?`<a class="chg" href="${H('chigau')}" data-fb="${id}">${T.fb.link}</a>`:'';
+// 宿の電話。content/7-kotsu.js の「電話」が空のあいだは出しません。「電話の時間」は出られる時間（例：9:00〜21:00）。
+const denwa=k=>Y.電話?`<p class="denwa">${T.tel[k]}<a href="tel:${Y.電話.replace(/-/g,'')}">${esc(Y.電話)}</a>${Y.電話の時間?`<span class="small">${T.tel[2]}${esc(Y.電話の時間)}</span>`:''}</p>`:'';
 const wait=t=>t?`<p class="wait">${T.kakunin}${esc(t)}</p>`:'';
 const voice=id=>S.おすすめ.filter(o=>o.ひとこと&&o.場所id===id).map(o=>`<p class="say">${T.q[0]}${esc(o.ひとこと)}${T.q[1]}<span class="small">${esc(o.担当)} ${esc(o.名前)}</span></p>`).join('');
 const tbl=(h,r,c='')=>`<table class="${c}">${h?`<thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`:''}<tbody>${r.map(l=>`<tr>${l.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -54,10 +59,10 @@ const hm=s=>{const m=/^(\d+):(\d+)/.exec(s||'');return m?+m[1]*60+ +m[2]:0};
 const wamei=p=>p.和名&&p.和名!==p.名前?`<span class="wamei" lang="ja">${esc(p.和名)}</span>`:'';
 const mcard=(m,o={})=>`<article class="m${o.late?' yo':''}" id="b-${m.id}" data-t="${m.使い方.join(' ')}">${o.late?`<p class="made">${m.閉店?T.made(yoku(m.閉店)):`<small>${T.mise}</small>`}</p>`:''}${no(m)}<div class="n"><h3>${esc(m.名前)}${wamei(m)}</h3>${o.tag?`<p class="kind">${m.使い方.filter(t=>o.tag.includes(t)).map(t=>T.tag[t]).join(T.sep)}</p>`:''}${m.説明?`<p>${esc(m.説明)}</p>`:''}${m.ひとり?`<p class="small">${T.hitori}${esc(m.ひとり)}</p>`:''}${voice(m.id)}</div>
 <div class="h">${esc(m.時間)||`<span class="small">${T.jikanK}</span>`}${m.休み?`<br>${T.yasumi}${esc(m.休み)}`:''}${closed(m)?`<br><span class="rest">${T.kyo}</span>`:''}${wait(m.確認中)}</div>
-<div class="c">${aruki(m)?esc(aruki(m))+'<br>':''}${m.電話?`<a href="tel:${m.電話.replace(/-/g,'')}">${esc(m.電話)}</a><br>`:''}${m.支払い?esc(m.支払い)+'<br>':''}<a href="${michi((m.和名||m.名前)+' '+(m.住所||'福井市'))}">${T.michi}</a>${m.出典?`　<a href="${esc(m.出典)}">${T.annai}</a>`:''}</div></article>`;
+<div class="c">${aruki(m)?esc(aruki(m))+'<br>':''}${m.電話?`<a href="tel:${m.電話.replace(/-/g,'')}">${esc(m.電話)}</a><br>`:''}${m.支払い?esc(m.支払い)+'<br>':''}<a href="${michi((m.和名||m.名前)+' '+(m.住所||'福井市'))}">${T.michi}</a>${m.出典?`　<a href="${esc(m.出典)}">${T.annai}</a>`:''}${fbOn?'<br>':''}${chg(m.id)}</div></article>`;
 const food=(tags,o={})=>{const ms=S.店.filter(m=>m.使い方.some(t=>tags.includes(t))).sort(o.late?(a,b)=>hm(b.閉店)-hm(a.閉店)||(a.m??9e9)-(b.m??9e9):(a,b)=>(a.m??9e9)-(b.m??9e9));const ps=ms.filter(m=>m.番);
 return (ps.length?map(ps,fit(ps),o):'')+(tags.length>1?`<div class="sel" role="group" aria-label="${T.shibori}">${['すべて',...tags].map((t,i)=>`<button type="button" data-f="${t}" aria-pressed="${!i}">${T.tag[t]}</button>`).join('')}</div>`:'')+`<div class="mise">${ms.map(m=>mcard(m,{...o,tag:tags.length>1?tags:0})).join('')}</div>`};
-const spot=s=>`<article class="basho${s.番?'':' nn'}" id="b-${s.id}">${s.番?no(s):''}<div><h3>${esc(s.名前)}${wamei(s)}</h3><p class="d">${[s.範囲==='歩く'?aruki(s):s.所要,s.時間&&T.jikan+s.時間,s.休み&&T.yasumi+s.休み,s.料金&&T.ryokin+s.料金,s.予約&&T.yoyaku+s.予約].filter(Boolean).map(esc).join('<br>')}</p><p>${esc(s.説明)}</p>${s.行き方?`<p><b>${T.ikikata}</b>　${esc(s.行き方)}</p>`:''}${voice(s.id)}${wait(s.確認中)}<p class="small"><a href="${michi((s.和名||s.名前)+(s.住所?' '+s.住所:''))}">${T.michi}</a>${s.出典?`　<a href="${esc(s.出典)}">${T.annaiS}</a>`:''}</p></div></article>`;
+const spot=s=>`<article class="basho${s.番?'':' nn'}" id="b-${s.id}">${s.番?no(s):''}<div><h3>${esc(s.名前)}${wamei(s)}</h3><p class="d">${[s.範囲==='歩く'?aruki(s):s.所要,s.時間&&T.jikan+s.時間,s.休み&&T.yasumi+s.休み,s.料金&&T.ryokin+s.料金,s.予約&&T.yoyaku+s.予約].filter(Boolean).map(esc).join('<br>')}</p><p>${esc(s.説明)}</p>${s.行き方?`<p><b>${T.ikikata}</b>　${esc(s.行き方)}</p>`:''}${voice(s.id)}${wait(s.確認中)}<p class="small"><a href="${michi((s.和名||s.名前)+(s.住所?' '+s.住所:''))}">${T.michi}</a>${s.出典?`　<a href="${esc(s.出典)}">${T.annaiS}</a>`:''}${fbOn?'　':''}${chg(s.id)}</p></div></article>`;
 
 // いまの時間に合わせた入口
 const ima=()=>{const h=jst.getHours()+jst.getMinutes()/60;
@@ -88,9 +93,17 @@ kotsu(){const k=S.交通,K=T.k;return `<h1>${T.p.kotsu}</h1><div class="cols"><s
 <section><h2>${K[4]}</h2>${tbl(0,[[K[5],esc(Y.チェックイン)],[K[6],esc(Y.チェックアウト)],[K[7],esc(Y.フロント)],[K[8],Y.電話?`<a href="tel:${Y.電話.replace(/-/g,'')}">${esc(Y.電話)}</a>`:''],[K[9],esc(Y.住所)]].filter(r=>r[1]),'w')}${wait(Y.確認中)}<h2>${K[10]}</h2>${tbl(0,k.切符.map(c=>[`<b>${esc(c.名前)}</b><br><span class="small">${esc(c.内容)}</span>`,`<span style="white-space:nowrap">${esc(c.値段)}</span>`+(c.出典?`<br><a class="small" href="${esc(c.出典)}">${K[11]}</a>`:'')]),'w')}</section></div>
 <h2>${K[12]}</h2>${tbl(0,S.役立つ.map(y=>[esc(y.種類),`<a href="${michi((y.和名||y.名前)+' '+(y.和所||y.住所))}">${esc(y.名前)}</a>`,esc(y.住所),esc(y.時間)+(y.確認中?`<br><span class="wait">${T.kakunin}${esc(y.確認中)}</span>`:'')]),'w st')}`},
 osusume:()=>`<h1>${T.p.osusume}</h1><p class="txt">${esc(S.文.スタッフ)}</p><table class="w st koe"><thead><tr>${T.koe.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${S.おすすめ.map(o=>`<tr><td>${esc(o.題)}</td><td>${esc(o.場所)}</td><td>${o.ひとこと?esc(o.ひとこと):`<span class="small">${T.kikitori}</span>`}</td><td>${esc([o.担当,o.名前].filter(Boolean).join(' '))}</td></tr>`).join('')}</tbody></table>`,
+chigau(){const F=T.fb,all=[...S.店,...S.場所],x=all.find(a=>a.id===fbId);
+if(fbSent){fbSent=false;return `<h1>${F.thanksH}</h1><p class="txt">${F.thanks}</p><p><a href="${H('top')}">${F.back}</a></p>`}
+return `<h1>${F.h}</h1><p class="txt">${F.lead}</p>${denwa(1)}<form class="fb" novalidate>
+<label class="fl" for="fb-w">${F.where}</label><select id="fb-w" name="w">${x?'':`<option value="">${F.pick}</option>`}${all.map(a=>`<option value="${a.id}"${a.id===fbId?' selected':''}>${esc(a.名前)}</option>`).join('')}<option value="-">${F.page}</option></select>
+<fieldset><legend class="fl">${F.what}</legend><div class="chips">${F.ten.map((t,i)=>`<label><input type="checkbox" name="t" value="${esc(TJ.fb.ten[i])}"><span>${t}</span></label>`).join('')}</div></fieldset>
+<label class="fl" for="fb-m">${F.memo}</label><input id="fb-m" name="m" maxlength="120" autocomplete="off" placeholder="${F.memoP}">
+<p class="small">${F.note}</p>${FB.デモ&&!FB.送り先?`<p class="wait">${F.demo}</p>`:''}<p class="wait" id="fb-e" role="alert" hidden>${F.err}</p>
+<button type="submit">${F.send}</button></form>`},
 about(){const v=S.サービス,A=T.a;return `<h1>${A[0]}</h1><p class="txt">${esc(v.説明)}</p><h2>${A[1]}</h2>${tbl(0,v.宿.map(y=>[`<a href="${H('top')}">${esc(y.名前)}</a>`,esc(y.場所)]))}<h2>${A[2]}</h2>${tbl(0,Object.entries(v.運営).map(([a,b])=>[esc(a),esc(b)||`<span class="wait">${A[3]}</span>`]))}<h2>${A[4]}</h2><p class="txt">${A[5]}</p><h2>${A[6]}</h2><p class="txt">${A[7]}</p><h2>${A[8]}</h2><p class="txt">${A[9]}</p>`}
 };
-const TJ={soba:'宿のすぐそば',aruki:f=>`宿から歩いて約${f}分`,arukiS:f=>`歩いて約${f}分`,kakunin:'確認中：',q:['「','」'],map:'宿のまわりの案内図',mapN:'夜の案内図',ring:n=>`歩いて${n}分`,kita:'北',yado:'宿',yoku:(h,m)=>`翌${h}:${m}`,made:t=>`${t}<small>まで</small>`,madeS:t=>`${t} まで`,mise:'時間は店へ',sep:'、',hitori:'ひとりで　',jikanK:'時間は確認中',jikan:'時間　',yasumi:'休み　',ryokin:'料金　',yoyaku:'予約　',ikikata:'行き方',kyo:'今日は定休日',michi:'道順',annai:'店の案内',annaiS:'施設の案内',shibori:'絞り込み',
+const TJ={tel:['宿へのお電話　','お急ぎのときは、宿へお電話ください　','　受付 '],fb:{link:'情報がちがっていたら',h:'ちがっていたら、教えてください',lead:'行ってみたら閉まっていた、時間がちがった。そんなときは、あてはまるものを選んで送ってください。次に泊まる方のために直します。',where:'どの店・場所ですか',pick:'選んでください',page:'このページのほかの所',what:'どうちがいましたか（いくつでも）',ten:['閉まっていた','開いている時間がちがう','休みの日がちがう','場所がちがう','店がなくなっていた','値段・支払いがちがう','そのほか'],memo:'ひとこと（書かなくても送れます）',memoP:'例：水曜も休みでした',note:'お名前や連絡先は書かないでください。お返事はしていません。',demo:'これは見本です。「送る」を押しても、どこにも送られません。',err:'場所と、どうちがったかを選んでください。',send:'送る',thanksH:'ありがとうございます',thanks:'受け取りました。たしかめて、ページを直します。',back:'地図へもどる'},soba:'宿のすぐそば',aruki:f=>`宿から歩いて約${f}分`,arukiS:f=>`歩いて約${f}分`,kakunin:'確認中：',q:['「','」'],map:'宿のまわりの案内図',mapN:'夜の案内図',ring:n=>`歩いて${n}分`,kita:'北',yado:'宿',yoku:(h,m)=>`翌${h}:${m}`,made:t=>`${t}<small>まで</small>`,madeS:t=>`${t} まで`,mise:'時間は店へ',sep:'、',hitori:'ひとりで　',jikanK:'時間は確認中',jikan:'時間　',yasumi:'休み　',ryokin:'料金　',yoyaku:'予約　',ikikata:'行き方',kyo:'今日は定休日',michi:'道順',annai:'店の案内',annaiS:'施設の案内',shibori:'絞り込み',
 tag:{すべて:'すべて',朝:'朝',昼:'昼',夜:'夜','2軒目':'2軒目',しめ:'しめ',はしご:'はしご',深夜の買い物:'深夜の買い物',甘いもの:'甘いもの',みやげ:'みやげ'},
 ima:['朝ごはんなら','お昼なら','ひと休みなら','今夜の一軒め','遅くまで開いている店'],now:t=>`いま ${t}。`,osoi:'閉まるのが遅い順です。',chikai:'宿に近い順です。',teikyu:'定休日の店は外しています。臨時の休みもあるので、お出かけ前にお店へ。',zenbu:'ぜんぶ見る',
 taberu:'食べる・買う',miru:'見る',yoruK:'夜の二軒め・しめ',bango:'番号は宿に近い順。位置はおおよそです。',jiki:'この時期のこと',jikanY:'宿からの時間',mitsumori:'歩く時間は、地図上のまっすぐの距離から見積もったものです。',
@@ -101,7 +114,7 @@ koe:['たずねたこと','どこを','ひとこと','だれが'],kikitori:'聞�
 a:['tripjpn について','ご案内している宿','運営者','公開前に記入','宿とのかかわり','このページは tripjpn が作り、更新しています。宿のご予約や館内のことは、宿へ直接お問い合わせください。','載せている店について','各店や観光連盟などが公開している案内をもとに並べています。','地図','建物と道の形は <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> のデータ（© OpenStreetMap contributors）によります。'],
 title:'M STAY FUKUI からの歩きかた',name:'M STAY FUKUI<br>からの歩きかた',who:'福井駅西口・順化のホテルにお泊まりの方へ',other:'English',
 foot:d=>[`<a href="#about">tripjpn について・運営者</a>`,`HOTEL M STAY FUKUI　〒910-0023 福井県福井市順化1-14-7　電話 <a href="tel:0776762138">0776-76-2138</a>　<a href="https://mstay.jp/">宿の公式サイト</a>`,`時刻・料金・定休日は${d}に調べたものです。お出かけ前に各店・各施設の案内をご確認ください。`,`これは試作版です。tripjpn が作る案内ページで、HOTEL M STAY FUKUI の公式サイトではありません。地図 © OpenStreetMap contributors`]};
-const TE={soba:'Next to the hotel',aruki:f=>`About ${f} min on foot from the hotel`,arukiS:f=>`About ${f} min on foot`,kakunin:'To be confirmed: ',q:['“','”'],map:'Map of the area around the hotel',mapN:'Night map',ring:n=>`${n} min on foot`,kita:'N',yado:'H',yoku:(h,m)=>`${h}:${m} a.m.`,made:t=>`<small>Until </small>${t}`,madeS:t=>`Until ${t}`,mise:'Ask the shop',sep:', ',hitori:'Solo diners: ',jikanK:'Hours to be confirmed',jikan:'Hours: ',yasumi:'Closed: ',ryokin:'Admission: ',yoyaku:'Booking: ',ikikata:'Getting there',kyo:'Closed today',michi:'Directions',annai:'Shop page (Japanese)',annaiS:'Official page (Japanese)',shibori:'Filter',
+const TE={tel:['Call the hotel: ','If it is urgent, please call the hotel: ',' Answered '],fb:{link:'Something wrong here?',h:'Tell us if something was wrong',lead:'The shop was shut, or the hours were different? Tick what applies and send. We will fix the page for the next guest.',where:'Which shop or place?',pick:'Please choose',page:'Something else on this page',what:'What was different? (tick any)',ten:['It was closed','Opening hours are different','Closing days are different','The location is wrong','It has closed for good','Prices or payment are different','Something else'],memo:'A few words (optional)',memoP:'e.g. Also closed on Wednesdays',note:'Please do not write your name or contact details. We do not send replies.',demo:'This is a demo. Nothing is sent when you press Send.',err:'Please choose the place and what was different.',send:'Send',thanksH:'Thank you',thanks:'We have received it. We will check and correct the page.',back:'Back to the map'},soba:'Next to the hotel',aruki:f=>`About ${f} min on foot from the hotel`,arukiS:f=>`About ${f} min on foot`,kakunin:'To be confirmed: ',q:['“','”'],map:'Map of the area around the hotel',mapN:'Night map',ring:n=>`${n} min on foot`,kita:'N',yado:'H',yoku:(h,m)=>`${h}:${m} a.m.`,made:t=>`<small>Until </small>${t}`,madeS:t=>`Until ${t}`,mise:'Ask the shop',sep:', ',hitori:'Solo diners: ',jikanK:'Hours to be confirmed',jikan:'Hours: ',yasumi:'Closed: ',ryokin:'Admission: ',yoyaku:'Booking: ',ikikata:'Getting there',kyo:'Closed today',michi:'Directions',annai:'Shop page (Japanese)',annaiS:'Official page (Japanese)',shibori:'Filter',
 tag:{すべて:'All',朝:'Breakfast',昼:'Lunch',夜:'Dinner','2軒目':'Second stop',しめ:'Last bite',はしご:'Food halls',深夜の買い物:'Late-night shop',甘いもの:'Sweets',みやげ:'Gifts'},
 ima:['For breakfast','For lunch','For a break','For dinner tonight','Open late'],now:t=>`It is ${t} in Fukui. `,osoi:'Listed by closing time, latest first.',chikai:'Listed by distance from the hotel.',teikyu:'Places with a regular closing day today are left out. Shops sometimes close without notice, so check before you go.',zenbu:'See all',
 taberu:'Eat and shop',miru:'See',yoruK:'Second stop and last bite',bango:'Numbers run from nearest to farthest. Positions are approximate.',jiki:'This season',jikanY:'Time from the hotel',mitsumori:'Walking times are estimated from the straight-line distance on the map.',
@@ -119,7 +132,7 @@ let to='',cur='';
 const use=l=>{L=l;P=l==='en'?'en-':'';S=l==='en'?EN:JA;Y=S.宿;T=l==='en'?TE:TJ;cur=l;document.documentElement.lang=l;
 $('#nav').innerHTML=PAGES.map(p=>`<a href="${H(p)}">${T.p[p]}</a>`).join('');
 $('.name').innerHTML=T.name;$('.name').href=H('top');$('.sv').href=H('about');$('#who').textContent=T.who;
-$('footer').innerHTML=T.foot(S.確認日).map(x=>`<p>${x}</p>`).join('')};
+$('footer').innerHTML=denwa(0)+T.foot(S.確認日).map(x=>`<p>${x}</p>`).join('')+(fbOn?`<p><a href="${H('chigau')}">${T.fb.link}</a></p>`:'')};
 const show=first=>{let k=location.hash.slice(1);const l=k.startsWith('en-')&&E.宿?'en':'ja';if(l==='en')k=k.slice(3);const p=V[k]?k:'top';if(l!==cur)use(l);
 document.title=p==='about'?T.a[0]:T.title;$('#main').innerHTML=V[p]();
 const o=$('#lang');o.textContent=T.other;o.href='#'+(l==='en'?'':'en-')+p;o.lang=l==='en'?'ja':'en';
@@ -129,7 +142,14 @@ const m=$('.map');if(m&&m.scrollWidth>m.clientWidth){const v=$('svg',m).viewBox.
 const t=to&&document.getElementById(to);to='';
 if(t)t.scrollIntoView({block:'center'});else if(first!==true){scrollTo(0,0);$('#main').focus({preventScroll:true})}};
 document.addEventListener('click',e=>{
+const b=e.target.closest('[data-fb]');if(b)fbId=b.dataset.fb;
 const a=e.target.closest('[data-to]');if(a){to=a.dataset.to;if(a.hash===location.hash||(!location.hash&&a.hash==='#top')){const t=document.getElementById(to);to='';if(t){e.preventDefault();t.scrollIntoView({block:'center'})}}}
 const f=e.target.closest('[data-f]');if(f){document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b===f));document.querySelectorAll('.mise .m').forEach(x=>x.hidden=f.dataset.f!=='すべて'&&!x.dataset.t.split(' ').includes(f.dataset.f))}});
+document.addEventListener('submit',e=>{const f=e.target.closest('form.fb');if(!f)return;e.preventDefault();
+const w=f.w.value,ten=[...f.querySelectorAll('[name=t]:checked')].map(c=>c.value);if(!w||!ten.length){$('#fb-e').hidden=false;return}
+const x=[...JA.店,...JA.場所].find(a=>a.id===w),K=FB.項目||{},d=new URLSearchParams();
+d.append(K.宿,JA.宿.名前);d.append(K.場所,x?x.名前:'（ページのほかの所）');ten.forEach(t=>d.append(K.要点,t));if(f.m.value.trim())d.append(K.メモ,f.m.value.trim());
+if(FB.送り先)fetch(FB.送り先,{method:'POST',mode:'no-cors',body:d}).catch(()=>{});
+fbSent=true;fbId='';show()});
 addEventListener('hashchange',show);show(true);
 }

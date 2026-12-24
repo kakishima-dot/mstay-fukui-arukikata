@@ -170,3 +170,21 @@ thead th{font-size:13.5px;color:var(--ai2);border-bottom-color:var(--ai);padding
   table{max-width:100%}td{overflow-wrap:anywhere}
   .legend{gap:2px 16px}
 }
+
+/* 「ちがっていた」と知らせるフォーム、宿の電話 */
+.chg{color:var(--ai2);font-size:13.5px}
+.fb{max-width:34em;margin-top:22px}
+.fb .fl{display:block;font-weight:700;margin:26px 0 8px;padding:0}
+.fb fieldset{border:0;margin:26px 0 0;padding:0;min-width:0}
+.fb legend.fl{margin-top:0}
+.fb select,.fb #fb-m{font:inherit;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--ai);border-radius:0;background:#fff;color:var(--ai);box-sizing:border-box}
+.chips{display:flex;flex-direction:column;border-top:1px solid var(--ai)}
+.chips label{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 0;border-bottom:1px solid rgba(28,43,99,.18);cursor:pointer}
+.chips input{width:20px;height:20px;accent-color:var(--ai);flex:none;margin:0}
+.fb button{font:inherit;font-weight:700;margin-top:18px;min-height:52px;width:100%;background:var(--ai);color:#fff;border:0;cursor:pointer}
+.fb button:hover{opacity:.88}
+.fb :focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.denwa{margin:14px 0 0}
+.denwa a{font-weight:700;display:inline-block;padding:6px 0}
+.denwa .small{display:inline-block}
+footer .denwa{margin:0 0 14px;font-size:15px;color:var(--ai)}
