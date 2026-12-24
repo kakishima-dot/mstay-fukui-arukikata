@@ -33,9 +33,12 @@ h3{font-size:18px;font-weight:700}
 /* 題と目次 */
 header,nav,main,footer{padding-inline:clamp(16px,4.5vw,64px);max-width:1360px;margin-inline:auto}
 header{padding-top:26px;padding-bottom:14px}
-.who{display:flex;justify-content:space-between;gap:16px;font-size:13.5px;margin:0 0 18px}
-.who a{font-weight:900;letter-spacing:.06em;text-decoration:none}
-.who a:hover{text-decoration:underline}
+.who{display:flex;align-items:baseline;gap:20px;font-size:13.5px;margin:0 0 18px}
+.who .sv{font-weight:900;letter-spacing:.06em;text-decoration:none}
+.who .sv:hover{text-decoration:underline}
+.who span{margin-left:auto;color:var(--ai2)}
+#lang{font-weight:700;padding:6px 0}
+.wamei{display:block;font-size:13.5px;font-weight:500;color:var(--ai2);margin-top:1px}
 .name{display:block;font-weight:900;font-size:clamp(34px,6.4vw,84px);line-height:1.08;letter-spacing:-.01em;text-decoration:none}
 nav{position:sticky;top:0;z-index:2;background:var(--kami);display:flex;gap:0 22px;overflow-x:auto;border-top:4px solid var(--ai);border-bottom:1px solid var(--ai);scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
@@ -110,7 +113,8 @@ table{border-collapse:collapse;font-variant-numeric:tabular-nums}
 td,th{text-align:left;vertical-align:top;padding:10px 24px 10px 0;border-bottom:1px solid var(--kei);font-weight:500}
 thead th{font-size:13.5px;color:var(--ai2);border-bottom-color:var(--ai);padding-bottom:6px}
 .w{width:100%}
-.koe td{height:4.6em}.koe td:first-child{font-weight:700;width:15em}
+.st td:first-child{font-weight:700;width:13em}
+.koe td{height:4.6em}.koe td:first-child{width:17em}
 
 /* 店の一覧：時刻表のように */
 .sel{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:0 22px}
@@ -140,10 +144,12 @@ thead th{font-size:13.5px;color:var(--ai2);border-bottom-color:var(--ai);padding
 .basho>div{display:contents}
 .basho h3,.basho p:not(.d){grid-column:2}
 .basho .d{grid-column:3;grid-row:1/span 6;font-size:14.5px;line-height:1.75;margin:2px 0 0}
+.basho.nn{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.basho.nn h3,.basho.nn p:not(.d){grid-column:1}.basho.nn .d{grid-column:2}
 
 @media(max-width:860px){
   body{font-size:15.5px}
-  .who span{display:none}
+  .who span{display:none}#lang{margin-left:auto}
   h1{font-size:30px}h2{font-size:21px;margin-top:44px}
   nav{gap:0 18px}nav a{font-size:14.5px}
   main{padding-top:22px;padding-bottom:56px}
@@ -152,9 +158,15 @@ thead th{font-size:13.5px;color:var(--ai2);border-bottom-color:var(--ai);padding
   .ima,.cols{grid-template-columns:minmax(0,1fr)}
   td,th{padding-right:12px}
   .m,.m.yo{grid-template-columns:2.2em minmax(0,1fr);gap:2px 8px}
-  .m .made{grid-column:1/-1;font-size:20px}
+  .m .made{grid-column:2;grid-row:1;font-size:17px}.m.yo .no{grid-row:1/span 2}.m.yo .n{grid-column:2}
   .m .h,.m .c{grid-column:2}
   .basho{grid-template-columns:2.2em minmax(0,1fr);gap:0 8px}
   .basho .d{grid-column:2;grid-row:auto}
-  .koe td:first-child{width:auto}.koe td{height:auto}
+  .basho.nn{grid-template-columns:minmax(0,1fr)}.basho.nn .d{grid-column:1}
+  .st thead{display:none}
+  .st tr{display:block;padding:12px 0;border-bottom:1px solid var(--kei)}
+  .st td{display:block;border:0;padding:1px 0;width:auto!important;height:auto}
+  .st td:empty{display:none}
+  table{max-width:100%}td{overflow-wrap:anywhere}
+  .legend{gap:2px 16px}
 }
