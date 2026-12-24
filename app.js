@@ -67,8 +67,10 @@ ms=late?ms.filter(m=>m.閉店).sort((a,b)=>hm(b.閉店)-hm(a.閉店)):ms.sort((a
 if(!ms.length)return '';
 return `<section class="ima"><div><h2>${ttl}</h2><p class="when">${T.now(jst.getHours()+':'+String(jst.getMinutes()).padStart(2,'0'))}${late?T.osoi:T.chikai}<br>${T.teikyu}</p><p style="margin:10px 0 0"><a href="${H(pg)}">${T.zenbu}</a></p></div><ol>${ms.map(m=>`<li>${no(m)}<a href="${H(pageOf(m))}" data-to="b-${m.id}">${esc(m.名前)}</a><span class="t">${late&&m.閉店?T.madeS(yoku(m.閉店)):esc(aruki(m))}</span><p class="d">${esc(m.時間)}</p></li>`).join('')}</ol></section>`};
 
+// 案内図の印を、いまの言葉（日本語／英語）の名前で出す
+const PINS=()=>{const by=new Map([...S.場所,...S.店].map(x=>[x.id,x]));return pins.map(p=>by.get(p.id)||p)};
 const V={
-top(){const n=S.お知らせ.filter(n=>!n.終了日||n.終了日>=today);const mi=pins.filter(p=>!mise.has(p.id)),ta=pins.filter(p=>mise.has(p.id)&&pageOf(p)!=='night'),yo=pins.filter(p=>pageOf(p)==='night');
+top(){const n=S.お知らせ.filter(n=>!n.終了日||n.終了日>=today);const pins=PINS();const mi=pins.filter(p=>!mise.has(p.id)),ta=pins.filter(p=>mise.has(p.id)&&pageOf(p)!=='night'),yo=pins.filter(p=>pageOf(p)==='night');
 return map(pins,BOX)+`<ul class="legend"><li class="lh"><i></i>HOTEL M STAY FUKUI</li><li class="lm"><i></i>${T.taberu}</li><li><i></i>${T.miru}</li><li>${T.bango}</li></ul>`+ima()+
 `<div class="keys">${keyList(T.taberu,ta)}${keyList(T.yoruK,yo)}${keyList(T.miru,mi)}</div>
 <div class="cols"><section><h2>${T.jiki}</h2><dl class="news">${n.map(x=>`<dt>${x.リンク?`<a href="${H(x.リンク.slice(1))}">${esc(x.見出し)}</a>`:esc(x.見出し)}</dt><dd>${esc(x.本文)}</dd>`).join('')}</dl></section>
@@ -78,7 +80,7 @@ hiru:()=>`<h1>${T.p.hiru}</h1><p class="txt">${esc(S.文.昼)}</p>${food(['昼']
 yoru:()=>`<h1>${T.p.yoru}</h1><p class="txt">${esc(S.文.夜)}</p>${food(['夜'])}<p class="txt" style="margin-top:22px">${T.ato(H('night'))}</p>`,
 night:()=>`<h1>${T.nightH}</h1><p class="txt">${esc(S.文.ナイト)}</p>${food(['2軒目','しめ','はしご','深夜の買い物'],{yoru:1,late:1})}<h2>${T.yomichi}</h2><div class="txt">${S.文.夜道.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`,
 kau:()=>`<h1>${T.p.kau}</h1><p class="txt">${esc(S.文.買う)}</p>${food(['甘いもの','みやげ'])}`,
-miru(){const ps=pins.filter(p=>!mise.has(p.id));return `<h1>${T.p.miru}</h1><p class="txt">${esc(S.文.見る)}</p>${map(ps,fit(ps,90))}${S.場所.filter(s=>s.範囲==='歩く').sort((a,b)=>(fun(a)||99)-(fun(b)||99)).map(spot).join('')}`},
+miru(){const ps=PINS().filter(p=>!mise.has(p.id));return `<h1>${T.p.miru}</h1><p class="txt">${esc(S.文.見る)}</p>${map(ps,fit(ps,90))}${S.場所.filter(s=>s.範囲==='歩く').sort((a,b)=>(fun(a)||99)-(fun(b)||99)).map(spot).join('')}`},
 nobasu:()=>`<h1>${T.p.nobasu}</h1><p class="txt">${esc(S.文.のばす)}</p>${S.場所.filter(s=>s.範囲==='のばす').map(spot).join('')}`,
 kisetsu:()=>`<h1>${T.p.kisetsu}</h1>${S.季節.map(k=>`<h2>${esc(k.名)}<span class="small">　${esc(k.月)}</span></h2><table class="w st"><tbody>${k.項目.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`).join('')}`,
 sugoshikata:()=>`<h1>${T.p.sugoshikata}</h1><p class="txt">${esc(S.文.過ごし方)}</p>${S.過ごし方.map(p=>`<h2>${esc(p.題)}</h2><p class="txt">${esc(p.説明)}</p><table><tbody>${p.流れ.map(([t,x])=>`<tr><td style="white-space:nowrap">${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table>`).join('')}`,
