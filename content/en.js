@@ -2,7 +2,7 @@
 // 位置・電話・定休・閉店・リンクは日本語版（3-basho.js、4-mise.js ほか）から引きつぐので、ここには書きません。
 // 日本語版を直したら、同じ id の英語も直してください。店を足したら、ここにも同じ id で英語を足します。
 window.SITE_EN = {
-確認日:"24 December 2026",
+確認日:"26 December 2026",
 サービス:{ 名前:"tripjpn", 説明:"Walking guides that start from the place you are staying.",
   宿:[ { 名前:"HOTEL M STAY FUKUI", 場所:"Fukui Station west exit, Fukui" } ],
   運営:{ "Company":"", "Address":"", "Contact":"" } },
@@ -76,9 +76,12 @@ window.SITE_EN = {
   { 種類:"Laundry", 名前:"Coin laundry in the hotel (2nd floor)", 住所:"The ice machine is here too", 確認中:"hours and price" },
   { 種類:"Microwave", 名前:"On each floor of the hotel", 住所:"" },
   { 種類:"Car park", 名前:"Times Fukui Katamachi", 住所:"1-13 Junka", 時間:"24 hours, 25 spaces. Overnight (19:00–7:00) up to 990 yen", 確認中:"the date of these prices" },
-  { 種類:"Convenience store", 名前:"FamilyMart Fukui Kencho-mae", 住所:"2-7-6 Ote", 時間:"24 hours", 確認中:"which 24-hour store is nearest the hotel" },
+  { 種類:"Convenience store", 名前:"FamilyMart Fukui Katamachi", 住所:"1-17-5 Junka (about 3 min on foot from the hotel)", 時間:"24 hours" },
+  { 種類:"Supermarket", 名前:"Kajimart Fukui Seibu", 住所:"Basement floor of Seibu department store, 1-8-1 Chuo (about 8 min on foot)", 時間:"10:00–19:00 (until 19:30 on Fridays and Saturdays)", 確認中:"closing time Sunday to Thursday (some sources say 19:30)" },
+  { 種類:"Supermarket", 名前:"Y-Plaza Gourmet-kan Matsumoto", 住所:"3-16-57 Matsumoto (about 23 min on foot; easier by car)", 時間:"9:00–21:00" },
+  { 種類:"Supermarket", 名前:"Hearts Kyoryu (Fukui co-op)", 住所:"3-2-26 Hinode, east of the station (about 23 min on foot)", 時間:"9:30–21:00", 確認中:"whether non-members can shop here" },
   { 種類:"Pharmacy", 名前:"Matsumoto Kiyoshi, Curu-F Fukui Station", 住所:"Inside Fukui Station", 時間:"10:00–20:00", 確認中:"hours" },
-  { 種類:"Post office, ATM", 名前:"Fukui Central Post Office", 住所:"3-1-28 Ote", 時間:"After-hours counter: weekdays 7:00–21:00, weekends and holidays 7:00–18:00", 確認中:"ATM hours" },
+  { 種類:"Post office, ATM", 名前:"Fukui Nishikicho Post Office", 住所:"1F Teraki Building, 2-22-1 Junka (about 4 min on foot)", 時間:"Counter: weekdays 9:00–17:00. ATM: weekdays 9:00–17:30, Saturdays 9:00–12:30. Closed Sundays and holidays" },
   { 種類:"Large bath", 名前:"APA Spa Fukui Katamachi (inside APA Hotel)", 住所:"1-16-7 Junka", 時間:"Day visitors 6:00–24:00, 1,200 yen", 確認中:"day-visitor hours and price" }
 ],
 場所:{
@@ -118,7 +121,8 @@ window.SITE_EN = {
   matsuokaken_honten:{ 名前:"Matsuokaken (main shop)", 説明:"A habutae mochi maker founded in 1897. Its cafe serves freshly made habutae mochi and dorayaki, and in winter mizu-yokan cut from a single tray.", 時間:"Shop 9:00–18:00. Cafe 11:00–17:00 (last orders 16:30)", 休み:"Shop: 1 January only. Cafe: Thursdays for the time being", 確認中:"cafe closing days (a temporary closure was announced)" },
   kansendo_honten:{ 名前:"Muranaka Kansendo (main shop) and Patisserie KANSENDO", 説明:"The main shop of a sweet maker founded in 1910. Habutae mochi and many sweets made with it, with a Western-style cake shop alongside.", 時間:"9:00–18:30", 休み:"Tuesdays, 2nd and 4th Wednesdays" },
   egawa:{ 名前:"Egawa (mizu-yokan)", 説明:"A shop known for mizu-yokan, Fukui’s winter sweet. It sells it only from November to March and stays open every day through the winter.", 時間:"November to March 8:30–18:00. April to October 8:30–17:00", 休み:"None from November to March. Wednesdays and the 3rd Sunday from April to October", 確認中:"the walk may take about 15 minutes" },
-  curuf_fukui:{ 名前:"Curu-F Fukui Station (gift shops)", 説明:"The shopping area inside Fukui Station, with old habutae mochi makers, grilled mackerel sushi and local sake. The Omiyage-dokoro Fukui gift shop opens at 7:00.", 時間:"Gifts and sweets 8:30–20:00. Other shops 10:00–20:00. Restaurants 11:00–21:00. Omiyage-dokoro Fukui 7:00–21:00" },
+  curuf_fukui:{ 名前:"Curu-F Fukui Station (gift shops)", 説明:"The shopping area inside Fukui Station, with old habutae mochi makers, grilled mackerel sushi and local sake. The Omiyage-dokoro Fukui gift shop opens at 7:00 and also stocks Satsukigase, a baked peanut biscuit.", 時間:"Gifts and sweets 8:30–20:00. Other shops 10:00–20:00. Restaurants 11:00–21:00. Omiyage-dokoro Fukui 7:00–21:00" },
+  kagamiya_ekimae:{ 名前:"Kagamiya, Fukui Ekimae", 説明:"A gift shop on the 1st floor of Happiring. It sells Satsukigase, a biscuit baked with peanuts. Along with habutae mochi, it is one of the sweets people most often take home from Fukui.", 時間:"9:30–19:00", 確認中:"opening time (some sources say 8:30) and closing days" },
   fukubukukan:{ 名前:"Fukubukukan (Fukui City tourist products hall)", 説明:"On the 2nd floor of Happiring. Fukui gifts, local foods and traditional crafts, plus tourist information. Open until 21:00.", 時間:"9:00–21:00", 休み:"None", 確認中:"hours change over New Year" },
   marusanya:{ 名前:"Marusanya, Fukui Katamachi", 説明:"An izakaya serving Fukui food such as whole grilled mackerel and heshiko, mackerel cured in rice bran, plus Echizen crab in season. A long sake list, with seating from counter to private rooms.", 時間:"16:00–23:30", 休み:"Irregular (see the shop’s website)", 支払い:"E-money accepted", ひとり:"Counter seats", 確認中:"closing days and last orders" },
   wabouzu:{ 名前:"Iyashinbo Wabouzu", 説明:"An izakaya on Katamachi’s main street. Seafood and wagyu beef dishes with Fukui sake, in a calm room finished in wood.", 時間:"17:30–23:30", 休み:"Mondays", 確認中:"last orders" },
